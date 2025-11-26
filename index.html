@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Genshin Wordle — Personajes</title>
+<link rel="icon" href="https://yoolk.ninja/wp-content/uploads/2021/08/Games-GenshinImpact.png" type="image/png">
+
+
+
+<!-- Fuente Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- Enlace al CSS externo -->
+<link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="wrap" role="application">
+    <header>
+      <div>
+        <h1>Genshin Wordle — Personajes</h1>
+        <p class="sub">5 intentos — pista 1 aleatoria (stats/semanales/material/libros) — pistas fijas: nación, elemento, arma, comparación versión</p>
+      </div>
+
+      <div class="controls" aria-label="controls">
+        <input id="pickerText" list="charactersDatalist" placeholder="Escribe un personaje..." />
+        <datalist id="charactersDatalist"></datalist>
+        <select id="pickerSelect">
+          <option value="">— Seleccionar personaje —</option>
+        </select>
+        <button id="guessBtn">Adivinar</button>
+        <button id="newBtn" title="Nuevo personaje">Nuevo</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="board" id="board" aria-live="polite">
+        <!-- filas generadas por JS -->
+      </div>
+
+      <div class="footer">
+        <div class="attempts" id="attempts">Intentos: 0 / 5</div>
+        <div>
+          <button id="revealBtn">Revelar</button>
+        </div>
+      </div>
+
+      <div class="credits">
+        <small></small>
+      </div>
+    </main>
+  </div>
+
+  <!-- modal -->
+  <div class="modal" id="modal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <h2 id="modalTitle">GANASTE</h2>
+      <img id="modalImg" alt="personaje" src="" />
+      <div id="modalName" style="font-weight:700; font-size:18px"></div>
+      <p id="modalText" class="small"></p>
+      <div style="margin-top:12px">
+        <button id="modalNew">Siguiente personaje</button>
+      </div>
+    </div>
+  </div>
+
+<!-- Enlace al JS externo -->
+<script src="script.js"></script>
+
+</body>
+</html>
