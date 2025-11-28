@@ -93,6 +93,8 @@ characters.forEach(ch => {
   pickerSelect.appendChild(opt2);
 });
 
+
+
 // helpers
 function pickRandom() {
   return characters[Math.floor(Math.random()*characters.length)];
@@ -260,15 +262,16 @@ function revealAnswer(){
 
 function makeGuess(){
   if(attemptIndex >= MAX_ATTEMPTS) return;
+
   const text = document.getElementById('pickerText').value.trim();
-  const sel = pickerSelect.value;
+  const sel  = pickerSelect.value;
+
   let guess = null;
-  if(sel) guess = characters.find(c=>c.id === sel);
+  if(sel) guess = characters.find(c => c.id === sel);
   if(!guess && text) guess = findByNameOrId(text);
-  if(!guess){
-    alert('Personaje no encontrado. Escribe exactamente el nombre o selecciona del desplegable.');
-    return;
-  }
+
+  // ❌ Se eliminó el alert de personaje no encontrado
+  if(!guess) return; // Si no encuentra, simplemente lo ignora en silencio
 
   // render into row attemptIndex
   const rowEl = document.querySelector(`.row[data-index='${attemptIndex}']`);
@@ -279,17 +282,95 @@ function makeGuess(){
 
   // check win
   if(guess.id === target.id){
-    // mark row as all good
-    rowEl.querySelectorAll('.hint').forEach(h=>{ h.classList.remove('bad'); h.classList.add('good'); });
+    rowEl.querySelectorAll('.hint').forEach(h => { 
+      h.classList.remove('bad'); 
+      h.classList.add('good'); 
+    });
     showModal(true, target);
     return;
   }
 
+  // derrota si se acabaron los intentos
   if(attemptIndex >= MAX_ATTEMPTS){
-    // lost: show modal with lost + reveal target
     showModal(false, target, true);
   }
 }
+
+
+
+// --- FIX definitivo para evitar listeners duplicados y limpiar input y select correctamente ---
+
+// 1) referencias canónicas (ids que ya usás en tu HTML)
+let inputField = document.getElementById("pickerText");
+let guessButton = document.getElementById("guessBtn");
+
+// seguridad para debug
+if (!inputField) console.error("No se encuentra #pickerText en el DOM");
+if (!guessButton) console.error("No se encuentra #guessBtn en el DOM");
+
+// 2) reemplazar por clones para eliminar listeners previos (si había duplicados)
+function replaceWithCleanClone(node) {
+  if (!node || !node.parentNode) return node;
+  const clone = node.cloneNode(true);
+  node.parentNode.replaceChild(clone, node);
+  return clone;
+}
+guessButton = replaceWithCleanClone(guessButton);
+inputField  = replaceWithCleanClone(inputField);
+
+// 3) handler único y centralizado
+function handleGuessTrigger() {
+  try {
+    makeGuess();
+  } catch (err) {
+    console.error("Error en makeGuess():", err);
+  }
+}
+
+// 4) attach ÚNICO para click + reset del select después de adivinar
+guessButton.addEventListener("click", (e) => {
+  e.preventDefault();
+  handleGuessTrigger();
+  if (inputField) inputField.value = ""; 
+
+  // ✅ RESET del <select id="pickerSelect"> a la primera opción
+  let pickerSelect = document.getElementById("pickerSelect");
+  if (pickerSelect) pickerSelect.selectedIndex = 0;
+});
+
+// 5) attach único para Enter (keydown) — leer antes, limpiar después
+inputField.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+
+    const written = inputField.value.trim();
+    if (!written) {
+      alert("Escribí un nombre antes de dar Enter");
+      return;
+    }
+
+    // vaciar select alterno si lo tenías para que no priorice
+    let otherSelect = document.getElementById("guessSelect");
+    if (otherSelect) otherSelect.value = "";
+
+    handleGuessTrigger();
+
+    if (inputField) inputField.value = "";
+
+    // ✅ RESET SELECT luego de Enter también
+    let pickerSelect = document.getElementById("pickerSelect");
+    if (pickerSelect) pickerSelect.selectedIndex = 0;
+  }
+});
+
+// 6) debug
+console.log("Listeners únicos conectados correctamente (click + Enter).");
+
+// iniciar juego si corresponde
+startNewGame();
+
+
+
 
 // modal
 function showModal(won, character, lost=false){
